@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Receipts &amp; Warranties">
+<meta name="theme-color" content="#4F46E5">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Receipts &amp; Warranties</title>
+<style>
+:root{--p:#4F46E5;--p2:#7C3AED;--bg:#F5F3FF;--card:#fff;--tx:#1E1B4B;--mu:#6B7280;--bd:#E5E7EB;--red:#DC2626;--or:#EA580C;--gr:#16A34A}
+@media (prefers-color-scheme:dark){:root{--bg:#0F0D1F;--card:#1C1933;--tx:#EDE9FE;--mu:#A5A3B8;--bd:#2E2A4A}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:linear-gradient(135deg,var(--p),#9333EA);color:#fff}
+header h1{flex:1;margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 11px;font-size:17px}
+main{padding:12px 12px calc(120px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.row{display:flex;gap:10px;align-items:center}
+.item{display:flex;gap:12px;align-items:center;cursor:pointer}
+.thumb{width:64px;height:64px;border-radius:10px;background:#8881;object-fit:cover;flex:none}
+.thumb.qr{background:#fff;object-fit:contain;padding:3px}
+.it-t{font-weight:600}.it-s{color:var(--mu);font-size:14px}.it-st{font-size:14px;font-weight:600}
+.empty{color:var(--mu);text-align:center;white-space:pre-line;padding:40px 16px}
+.tiles{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bd);z-index:4}
+.tile{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;padding:8px 2px;background:var(--bg);color:var(--tx);font-size:12px}
+.tile b{font-size:24px;font-weight:400}
+label.l{display:block;font-size:13px;font-weight:600;color:var(--mu);margin:14px 0 5px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+textarea{min-height:80px}
+.btn{border:0;border-radius:10px;padding:10px 12px;font:inherit;font-weight:600;background:var(--p);color:#fff}
+.btn.o{background:transparent;color:var(--p);border:1.5px solid var(--p)}
+.btn.r{background:var(--red)}
+.btn:disabled{opacity:.4}
+.btns{display:flex;gap:6px;margin-top:6px}.btns .btn{flex:1;min-width:0;padding:10px 4px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:16px;padding:6px 11px;font-size:14px}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.ph{position:relative;flex:none;width:110px;height:140px;border-radius:10px;overflow:hidden;background:#8882;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mu);text-align:center}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
+.ph.add{border:2px dashed var(--bd);font-size:28px;flex-direction:column}
+.ph.add small{font-size:12px}
+.hint{font-size:12px;color:var(--mu);margin-top:4px}
+.qrbox{display:flex;gap:8px;align-items:center}
+.qrimg{width:110px;height:110px;flex:none;background:#fff;border-radius:8px;padding:4px;display:none}
+.qrtxt{flex:1;min-width:0;border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:14px;word-break:break-all;max-height:110px;overflow:hidden;background:var(--card)}
+.banner{background:#FFF7ED;color:#9A3412;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+@media (prefers-color-scheme:dark){.banner{background:#3B1D0A;color:#FDBA74}}
+.banner b{display:block;margin-bottom:4px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal video{width:100%;max-width:480px;border-radius:12px}
+.modal .cap{color:#fff;margin:12px 0}
+.modal img{max-width:100%;max-height:80vh;background:#fff}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;white-space:pre-line;display:none}
+.sec h3{margin:0 0 8px;font-size:16px}
+[dir=rtl] .ph .x{right:auto;left:4px}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" style="display:none">‹</button>
+  <h1 id="title"></h1>
+  <button id="searchBtn">🔍</button>
+  <button id="setBtn">⚙</button>
+</header>
+<main>
+  <!-- Λίστα -->
+  <section class="view on" id="vList">
+    <div id="banner"></div>
+    <div class="card" id="searchCard" style="display:none">
+      <div class="it-s" data-t="search_by"></div>
+      <div class="chips" id="searchModes"></div>
+      <div id="searchFields" style="margin-top:8px"></div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- Επεξεργασία -->
+  <section class="view" id="vEdit">
+    <div class="card">
+      <label class="l" style="margin-top:0" data-t="receipt_photos"></label>
+      <div class="strip" id="strip"></div>
+      <div class="hint" data-t="receipt_photos_hint"></div>
+
+      <label class="l" data-t="device_photo"></label>
+      <div class="strip" id="devStrip"></div>
+    </div>
+    <div class="card">
+      <label class="l" style="margin-top:0" data-t="qr_section"></label>
+      <div class="qrbox">
+        <img class="qrimg" id="qrImg" alt="QR">
+        <div class="qrtxt" id="qrTxt"></div>
+      </div>
+      <div class="btns">
+        <button class="btn o" id="qrScan" data-t="qr_scan"></button>
+        <button class="btn o" id="qrFile" data-t="qr_from_file_btn"></button>
+        <button class="btn o" id="qrOpen" data-t="qr_open"></button>
+        <button class="btn o" id="qrDel" style="flex:0 0 44px">✕</button>
+      </div>
+      <div class="hint" data-t="qr_hint"></div>
+    </div>
+    <div class="card">
+      <label class="l" style="margin-top:0" data-t="purchase_date"></label>
+      <input type="date" id="fPurchase">
+      <label class="l" data-t="expiry_date"></label>
+      <input type="date" id="fExpiry">
+      <div class="btns">
+        <button class="btn o" data-y="1" data-t="plus1"></button>
+        <button class="btn o" data-y="2" data-t="plus2"></button>
+        <button class="btn o" data-y="3" data-t="plus3"></button>
+      </div>
+      <label class="l" data-t="alert_label"></label>
+      <select id="fAdv"></select>
+      <input type="date" id="fAlert" style="margin-top:6px;display:none">
+      <div class="hint" id="alertInfo"></div>
+    </div>
+    <div class="card">
+      <label class="l" style="margin-top:0" data-t="store_label"></label>
+      <input id="fStore" list="storeList" autocomplete="off">
+      <datalist id="storeList"></datalist>
+      <div class="hint" data-t="preset_stores_label"></div>
+      <div class="chips" id="storeChips"></div>
+      <label class="l" data-t="desc_label"></label>
+      <input id="fDesc">
+      <label class="l" data-t="category"></label>
+      <div class="chips" id="catChips"></div>
+      <label class="l" data-t="notes_label"></label>
+      <textarea id="fNotes"></textarea>
+    </div>
+    <button class="btn" id="save" style="width:100%;padding:14px" data-t="save"></button>
+    <button class="btn o" id="cal" style="width:100%;margin-top:8px" data-t="w_calendar"></button>
+    <button class="btn r" id="del" style="width:100%;margin-top:8px" data-t="delete"></button>
+  </section>
+
+  <!-- Ρυθμίσεις -->
+  <section class="view" id="vSet">
+    <div class="card sec"><h3 data-t="s_language"></h3><select id="sLang"></select></div>
+    <div class="card sec"><h3 data-t="s_time"></h3><input type="time" id="sTime"></div>
+    <div class="card sec"><h3 data-t="s_advance"></h3><select id="sAdv"></select><div class="hint" data-t="s_advance_note"></div></div>
+    <div class="card sec"><div class="hint" style="margin:0 0 8px" data-t="w_cal_note"></div><button class="btn o" id="calAll" style="width:100%" data-t="w_calendar_all"></button></div>
+    <div class="card sec"><h3 data-t="s_categories"></h3><div class="chips" id="sCats"></div>
+      <div class="btns"><button class="btn o" id="sCatAdd" data-t="new_category"></button></div></div>
+    <div class="card sec"><h3 data-t="s_stores"></h3><div class="chips" id="sStores"></div><div class="hint" data-t="stores_note"></div>
+      <div class="btns"><button class="btn o" id="sStoreAdd" data-t="new_store"></button></div></div>
+    <div class="card sec"><h3 data-t="w_backup"></h3><div class="hint" style="margin:0 0 8px" data-t="w_data_note"></div>
+      <div class="btns"><button class="btn o" id="bExp" data-t="w_export"></button><button class="btn o" id="bImp" data-t="w_import"></button></div></div>
+    <div class="card hint" id="ver"></div>
+  </section>
+</main>
+
+<nav class="tiles" id="tiles">
+  <button class="tile" id="tCam"><b>📷</b><span data-t="src_camera"></span></button>
+  <button class="tile" id="tGal"><b>🖼</b><span data-t="src_gallery"></span></button>
+  <button class="tile" id="tFiles"><b>📄</b><span data-t="src_files"></span></button>
+  <button class="tile" id="tQr"><b>🔳</b><span data-t="src_qr"></span></button>
+</nav>
+
+<div class="modal" id="scanM">
+  <video id="video" playsinline muted></video>
+  <div class="cap" data-t="w_point"></div>
+  <button class="btn" id="scanClose" data-t="cancel"></button>
+</div>
+<div class="modal" id="viewM"><img id="viewImg" alt=""><div class="cap"></div><button class="btn" id="viewClose">OK</button></div>
+<div class="modal" id="sheet">
+  <div class="card" style="width:100%;max-width:420px">
+    <div class="it-t" id="sheetTitle" style="margin-bottom:10px"></div>
+    <button class="btn o" style="width:100%;margin-bottom:6px" data-src="inCam" data-t="take_photo"></button>
+    <button class="btn o" style="width:100%;margin-bottom:6px" data-src="inGal" data-t="from_gallery"></button>
+    <button class="btn o" style="width:100%;margin-bottom:6px" data-src="inFiles" data-t="from_files"></button>
+    <button class="btn" style="width:100%" id="sheetCancel" data-t="cancel"></button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="inCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="inGal" accept="image/*" hidden>
+<input type="file" id="inFiles" accept="image/*,application/pdf" hidden>
+<input type="file" id="inQr" accept="image/*" hidden>
+<input type="file" id="inBackup" accept=".json,application/json" hidden>
+
+<script src="i18n.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script>
+'use strict';
+const VERSION = 'web 1.0.1';
+const $ = id => document.getElementById(id);
+const PRESET_STORES = ["Κωτσόβολος","Πλαίσιο","Public","MediaMarkt","Γερμανός","Ηλεκτρονική Αθηνών","Skroutz","Cosmote","Vodafone","ΙΚΕΑ","Leroy Merlin","Praktiker","Jumbo","e-shop.gr","Σκλαβενίτης","ΑΒ Βασιλόπουλος","Lidl"];
+const PRESET_CATS = ['cat_phones','cat_tablet','cat_electronics','cat_white_goods','cat_electrical','cat_tools','cat_clothes','cat_household'];
+const LANGS = ['el','en','de','fr','it','es','ru','ja','zh','ar','tr'];
+const ADV = [[0,'adv_none'],[7,'adv_1w'],[14,'adv_2w'],[30,'adv_1m'],[60,'adv_2m'],[90,'adv_3m']];
+
+// ---------- Ρυθμίσεις (localStorage, με προστασία) ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('rw_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('rw_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+// ---------- Γλώσσα ----------
+let lang = 'en';
+function pickLang() {
+  const s = store.get('lang', 'auto');
+  if (s !== 'auto' && I18N[s]) return s;
+  const n = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  return I18N[n] ? n : 'en';
+}
+function t(k, ...a) {
+  let s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k;
+  a.forEach((v, i) => { s = s.split('{' + (i + 1) + '}').join(v); });
+  return s;
+}
+function tp(k, n) {
+  let cat = 'other';
+  try { cat = new Intl.PluralRules(lang).select(n); } catch (e) {}
+  const d = I18N[lang] || I18N.en;
+  const s = d[k + '_' + cat] || d[k + '_other'] || I18N.en[k + '_other'];
+  return s.split('{1}').join(n);
+}
+function applyLang() {
+  lang = pickLang();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  $('fStore').placeholder = t('store_hint');
+  $('fDesc').placeholder = t('desc_hint');
+  $('fNotes').placeholder = t('notes_hint');
+}
+
+// ---------- Βάση (IndexedDB) ----------
+let db;
+function openDb() {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open('receipts-warranties', 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore('receipts', { keyPath: 'id' });
+      d.createObjectStore('blobs', { keyPath: 'id' });
+    };
+    r.onsuccess = () => { db = r.result; ok(); };
+    r.onerror = () => no(r.error);
+  });
+}
+function tx(name, mode, fn) {
+  return new Promise((ok, no) => {
+    const x = db.transaction(name, mode);
+    const s = x.objectStore(name);
+    const res = fn(s);
+    x.oncomplete = () => ok(res && res.result !== undefined ? res.result : res);
+    x.onerror = () => no(x.error);
+  });
+}
+const allReceipts = () => tx('receipts', 'readonly', s => s.getAll());
+const putReceipt = r => tx('receipts', 'readwrite', s => s.put(r));
+const delReceipt = id => tx('receipts', 'readwrite', s => s.delete(id));
+const getBlob = id => tx('blobs', 'readonly', s => s.get(id)).then(x => x && x.blob);
+const putBlob = (id, blob) => tx('blobs', 'readwrite', s => s.put({ id, blob }));
+const delBlob = id => tx('blobs', 'readwrite', s => s.delete(id));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// ---------- Ημερομηνίες ----------
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function parse(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function today() { return iso(new Date()); }
+function daysLeft(s) { return Math.round((parse(s) - parse(today())) / 86400000); }
+function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+function display(s) { try { return parse(s).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return s; } }
+function alertDateOf(r) {
+  if (!r.expiry) return '';
+  if (r.alertDate) return r.alertDate;
+  const a = store.get('adv', 0);
+  return a ? addDays(r.expiry, -a) : r.expiry;
+}
+
+// ---------- Εικόνες ----------
+function loadImg(blob) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(blob);
+    const i = new Image();
+    i.onload = () => { ok(i); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+    i.onerror = no;
+    i.src = u;
+  });
+}
+async function shrink(file) {
+  if (file.type === 'application/pdf') return file;
+  try {
+    const img = await loadImg(file);
+    const max = 1800, sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(b => ok(b || file), 'image/jpeg', 0.85));
+  } catch (e) { return file; }
+}
+async function decodeQrBlob(blob) {
+  if (!blob || blob.type === 'application/pdf') return null;
+  try {
+    const img = await loadImg(blob);
+    for (const max of [1000, 1600, 2400]) {
+      const sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc);
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, c.width, c.height);
+      const d = g.getImageData(0, 0, c.width, c.height);
+      const q = jsQR(d.data, c.width, c.height, { inversionAttempts: 'attemptBoth' });
+      if (q && q.data && q.data.trim()) return q.data.trim();
+    }
+  } catch (e) {}
+  return null;
+}
+/** Εικόνα QR (τετράγωνη) από το κείμενο, ως data URL. */
+function qrDataUrl(text, px) {
+  try {
+    const q = qrcode(0, 'M');
+    q.addData(unescape(encodeURIComponent(text)), 'Byte');
+    q.make();
+    const n = q.getModuleCount(), m = 2, cell = Math.max(1, Math.floor(px / (n + m * 2)));
+    const size = cell * (n + m * 2);
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#000';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + m) * cell, (y + m) * cell, cell, cell);
+    return c.toDataURL('image/png');
+  } catch (e) { return null; }
+}
+const isUrl = s => /^(https?:\/\/|www\.)/i.test((s || '').trim());
+const fixUrl = s => /^www\./i.test(s.trim()) ? 'https://' + s.trim() : s.trim();
+function findDate(s) {
+  let m = /(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(s || '');
+  let y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else { m = /(?:^|\D)(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2})/.exec(s || ''); if (!m) return ''; y = +m[3]; mo = +m[2]; d = +m[1]; }
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  const r = iso(new Date(y, mo - 1, d));
+  return daysLeft(r) > 0 ? '' : r;
+}
+
+// ---------- Μηνύματα ----------
+let toastT;
+function toast(msg) {
+  const e = $('toast'); e.textContent = msg; e.style.display = 'block';
+  clearTimeout(toastT); toastT = setTimeout(() => { e.style.display = 'none'; }, 3200);
+}
+
+// ---------- Κατηγορίες / καταστήματα ----------
+const customCats = () => store.get('cats', []);
+function catLabel(c) { return PRESET_CATS.includes(c) ? t(c) : c; }
+function allCats() { return PRESET_CATS.concat(customCats()); }
+function storeListAll(receipts) {
+  const hidden = store.get('hiddenStores', []).map(x => x.toLowerCase());
+  const set = new Map();
+  PRESET_STORES.filter(s => !hidden.includes(s.toLowerCase())).concat(store.get('stores', []))
+    .forEach(s => set.set(s.toLowerCase(), s));
+  (receipts || []).forEach(r => { if (r.store) set.set(r.store.toLowerCase(), r.store); });
+  return [...set.values()].sort((a, b) => a.localeCompare(b, lang));
+}
+
+// ---------- Οθόνες ----------
+let view = 'list', cache = [];
+function show(v) {
+  view = v;
+  $('vList').classList.toggle('on', v === 'list');
+  $('vEdit').classList.toggle('on', v === 'edit');
+  $('vSet').classList.toggle('on', v === 'set');
+  $('tiles').style.display = v === 'list' ? 'grid' : 'none';
+  $('back').style.display = v === 'list' ? 'none' : 'block';
+  $('searchBtn').style.display = v === 'list' ? 'block' : 'none';
+  $('setBtn').style.display = v === 'list' ? 'block' : 'none';
+  $('title').textContent = v === 'list' ? t('app_name') : v === 'set' ? t('settings') : (cur && cur.isNew ? t('new_receipt') : t('receipt'));
+  window.scrollTo(0, 0);
+}
+
+// ---------- Λίστα ----------
+let search = { on: false, mode: 'name', q: '', cat: '', store: '', year: '', month: '' };
+const urls = [];
+function statusOf(r) {
+  if (!r.expiry) return [t('no_expiry'), 'var(--mu)'];
+  const d = daysLeft(r.expiry), date = display(r.expiry);
+  if (d < 0) return [t('expired_on', date), 'var(--red)'];
+  if (d === 0) return [t('expires_today', date), 'var(--red)'];
+  if (d <= 30) return [t('expires_on_in', date, tp('in_days', d)), 'var(--or)'];
+  return [t('warranty_until', date), 'var(--gr)'];
+}
+const titleOf = r => r.description || r.store || t('receipt');
+function matches(r) {
+  if (!search.on) return true;
+  if (search.mode === 'name') {
+    const q = search.q.trim().toLowerCase();
+    return !q || [r.description, r.notes, r.store].some(x => (x || '').toLowerCase().includes(q));
+  }
+  if (search.mode === 'cat') return !search.cat || r.category === search.cat;
+  if (search.mode === 'store') return !search.store || (r.store || '').toLowerCase() === search.store.toLowerCase();
+  if (search.mode === 'date') {
+    if (!r.purchase) return !search.year && !search.month;
+    const [y, m] = r.purchase.split('-');
+    return (!search.year || y === search.year) && (!search.month || +m === +search.month);
+  }
+  return true;
+}
+async function renderList() {
+  cache = await allReceipts();
+  cache.sort((a, b) => (a.expiry || '9999') < (b.expiry || '9999') ? -1 : (a.expiry || '9999') > (b.expiry || '9999') ? 1 : b.created - a.created);
+  urls.splice(0).forEach(u => URL.revokeObjectURL(u));
+  // Ειδοποιήσεις μέσα στην εφαρμογή
+  const due = cache.filter(r => r.expiry && alertDateOf(r) <= today() && daysLeft(r.expiry) >= -7);
+  $('banner').innerHTML = '';
+  if (due.length) {
+    const b = document.createElement('div'); b.className = 'banner';
+    b.innerHTML = '<b></b>';
+    b.firstChild.textContent = '⏰ ' + t('w_due');
+    due.forEach(r => { const d = document.createElement('div'); d.textContent = '• ' + titleOf(r) + ' — ' + statusOf(r)[0]; b.appendChild(d); });
+    $('banner').appendChild(b);
+  }
+  const list = $('list'); list.innerHTML = '';
+  const items = cache.filter(matches);
+  if (!cache.length) { list.innerHTML = '<div class="empty"></div>'; list.firstChild.textContent = t('empty_none') + '\n\n' + t('w_install'); return; }
+  if (!items.length) { list.innerHTML = '<div class="empty"></div>'; list.firstChild.textContent = t('empty_no_match'); return; }
+  for (const r of items) {
+    const c = document.createElement('div'); c.className = 'card item';
+    const img = document.createElement('img'); img.className = 'thumb'; img.alt = '';
+    const bid = r.device || (r.photos || [])[0];
+    if (bid) {
+      getBlob(bid).then(b => { if (b && b.type !== 'application/pdf') { const u = URL.createObjectURL(b); urls.push(u); img.src = u; } });
+    } else if (r.qr) {
+      img.classList.add('qr'); const u = qrDataUrl(r.qr, 160); if (u) img.src = u;
+    }
+    const tx = document.createElement('div'); tx.style.minWidth = '0';
+    const [st, col] = statusOf(r);
+    const sub = [r.store, r.category ? catLabel(r.category) : '', r.purchase ? t('list_purchase', display(r.purchase)) : ''].filter(Boolean).join(' · ');
+    tx.innerHTML = '<div class="it-t"></div><div class="it-s"></div><div class="it-st"></div>';
+    tx.children[0].textContent = titleOf(r); tx.children[1].textContent = sub;
+    tx.children[2].textContent = st; tx.children[2].style.color = col;
+    c.append(img, tx);
+    c.onclick = () => openEdit(r);
+    list.appendChild(c);
+  }
+}
+function renderSearch() {
+  const modes = [['name', 'by_name'], ['cat', 'by_category'], ['store', 'by_store'], ['date', 'by_date']];
+  const m = $('searchModes'); m.innerHTML = '';
+  modes.forEach(([k, l]) => {
+    const b = document.createElement('button'); b.className = 'chip' + (search.mode === k ? ' on' : '');
+    b.textContent = t(l); b.onclick = () => { search.mode = k; renderSearch(); renderList(); }; m.appendChild(b);
+  });
+  const f = $('searchFields'); f.innerHTML = '';
+  if (search.mode === 'name') {
+    const i = document.createElement('input'); i.placeholder = t('search_name_hint'); i.value = search.q;
+    i.oninput = () => { search.q = i.value; renderList(); }; f.appendChild(i);
+  } else if (search.mode === 'cat') {
+    f.appendChild(sel([['', t('all_categories')]].concat(allCats().map(c => [c, catLabel(c)])), search.cat, v => { search.cat = v; renderList(); }));
+  } else if (search.mode === 'store') {
+    f.appendChild(sel([['', t('all_stores')]].concat(storeListAll(cache).map(s => [s, s])), search.store, v => { search.store = v; renderList(); }));
+  } else {
+    const years = [...new Set(cache.filter(r => r.purchase).map(r => r.purchase.slice(0, 4)))].sort().reverse();
+    f.appendChild(sel([['', t('all_years')]].concat(years.map(y => [y, y])), search.year, v => { search.year = v; renderList(); }));
+    const months = [['', t('all_months')]];
+    for (let i = 1; i <= 12; i++) months.push([String(i), new Date(2000, i - 1, 1).toLocaleDateString(lang, { month: 'long' })]);
+    const s2 = sel(months, search.month, v => { search.month = v; renderList(); }); s2.style.marginTop = '6px'; f.appendChild(s2);
+  }
+}
+function sel(opts, val, cb) {
+  const s = document.createElement('select');
+  opts.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; s.appendChild(o); });
+  s.value = val; s.onchange = () => cb(s.value); return s;
+}
+
+// ---------- Επεξεργασία ----------
+let cur = null;   // { r, isNew, photos:[{id, blob, isNewBlob}], device, removed:[] }
+function blank() { return { id: uid(), purchase: '', expiry: '', alertDate: '', store: '', description: '', category: '', notes: '', qr: '', photos: [], device: '', created: Date.now() }; }
+async function openEdit(r, init) {
+  const isNew = !r;
+  r = r ? JSON.parse(JSON.stringify(r)) : blank();
+  cur = { r, isNew, photos: [], device: null, removed: [], dirty: false };
+  for (const id of r.photos || []) { const b = await getBlob(id); if (b) cur.photos.push({ id, blob: b }); }
+  if (r.device) { const b = await getBlob(r.device); if (b) cur.device = { id: r.device, blob: b }; }
+  $('fPurchase').value = r.purchase; $('fExpiry').value = r.expiry; $('fStore').value = r.store;
+  $('fDesc').value = r.description; $('fNotes').value = r.notes;
+  $('del').style.display = isNew ? 'none' : 'block';
+  show('edit');
+  renderStrips(); renderQr(); renderAlert(); renderStores(); renderCats();
+  if (init && init.file) await addPhoto(init.file, false);
+  if (init && init.qr) setQr(init.qr, false);
+}
+function viewBlob(b) {
+  const u = URL.createObjectURL(b);
+  if (b.type === 'application/pdf') { window.open(u, '_blank'); return; }
+  $('viewImg').src = u; $('viewM').classList.add('on');
+}
+function photoTile(p, onRemove) {
+  const d = document.createElement('div'); d.className = 'ph';
+  if (p.blob.type === 'application/pdf') d.textContent = '📄 PDF';
+  else { const i = document.createElement('img'); i.src = URL.createObjectURL(p.blob); d.appendChild(i); }
+  d.onclick = () => viewBlob(p.blob);
+  const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕';
+  x.onclick = e => { e.stopPropagation(); if (confirm(t('remove_photo_q'))) onRemove(); };
+  d.appendChild(x); return d;
+}
+function addTile(label, cb) {
+  const d = document.createElement('div'); d.className = 'ph add';
+  d.innerHTML = '➕<small></small>'; d.lastChild.textContent = label; d.onclick = cb; return d;
+}
+function renderStrips() {
+  const s = $('strip'); s.innerHTML = '';
+  cur.photos.forEach(p => s.appendChild(photoTile(p, () => { cur.photos = cur.photos.filter(x => x !== p); if (!p.isNewBlob) cur.removed.push(p.id); cur.dirty = true; renderStrips(); })));
+  s.appendChild(addTile(t('add_photo'), () => pickSource(false)));
+  const d = $('devStrip'); d.innerHTML = '';
+  if (cur.device) d.appendChild(photoTile(cur.device, () => { if (!cur.device.isNewBlob) cur.removed.push(cur.device.id); cur.device = null; cur.dirty = true; renderStrips(); }));
+  else d.appendChild(addTile(t('add_device_photo'), () => pickSource(true)));
+}
+let pickFor = 'receipt';
+function pickSource(forDevice) {
+  pickFor = forDevice ? 'device' : 'receipt';
+  $('sheetTitle').textContent = t(forDevice ? 'device_photo' : 'add_from');
+  $('sheet').classList.add('on');
+}
+async function addPhoto(file, forDevice) {
+  if (!/^image\/|application\/pdf/.test(file.type)) { toast(t('unsupported_file')); return; }
+  const blob = await shrink(file);
+  const p = { id: uid(), blob, isNewBlob: true };
+  cur.dirty = true;
+  if (forDevice) { if (cur.device && !cur.device.isNewBlob) cur.removed.push(cur.device.id); cur.device = p; }
+  else cur.photos.push(p);
+  renderStrips();
+  if (!forDevice && !cur.r.qr) { const q = await decodeQrBlob(blob); if (q && view === 'edit') setQr(q, true); }
+}
+function renderQr() {
+  const q = cur.r.qr, im = $('qrImg');
+  $('qrTxt').textContent = q ? (isUrl(q) ? '🔗 ' : '🔳 ') + q : t('qr_none');
+  $('qrOpen').disabled = !q; $('qrDel').disabled = !q;
+  const u = q ? qrDataUrl(q, 220) : null;
+  if (u) { im.src = u; im.style.display = 'block'; } else { im.removeAttribute('src'); im.style.display = 'none'; }
+}
+function setQr(text, announce) {
+  cur.r.qr = (text || '').trim(); cur.dirty = true;
+  if (!$('fPurchase').value) { const d = findDate(cur.r.qr); if (d) { $('fPurchase').value = d; renderAlert(); } }
+  renderQr();
+  if (announce) toast(t('qr_added'));
+  const other = cache.find(x => x.qr && x.qr === cur.r.qr && x.id !== cur.r.id);
+  if (other) alert(t('qr_exists') + '\n\n' + titleOf(other));
+}
+function renderAlert() {
+  const s = $('fAdv'); const exp = $('fExpiry').value;
+  const keep = cur.r.alertDate ? 'custom' : 'auto';
+  s.innerHTML = '';
+  const def = store.get('adv', 0);
+  const o0 = document.createElement('option'); o0.value = 'auto'; o0.textContent = t(ADV.find(a => a[0] === def)[1]); s.appendChild(o0);
+  const o1 = document.createElement('option'); o1.value = 'custom'; o1.textContent = t('alert_calendar'); s.appendChild(o1);
+  s.value = keep;
+  $('fAlert').style.display = keep === 'custom' ? 'block' : 'none';
+  $('fAlert').value = cur.r.alertDate || '';
+  const tm = store.get('time', '20:00');
+  const r = Object.assign({}, cur.r, { expiry: exp });
+  const a = alertDateOf(r);
+  $('alertInfo').textContent = !exp ? t('alert_need_expiry') : a && a !== exp ? t('alert_early_fmt', display(a), tm) : t('alert_expiry_fmt', display(exp), tm);
+  $('cal').style.display = exp ? 'block' : 'none';
+}
+function renderStores() {
+  const all = storeListAll(cache);
+  const dl = $('storeList'); dl.innerHTML = '';
+  all.forEach(s => { const o = document.createElement('option'); o.value = s; dl.appendChild(o); });
+  const c = $('storeChips'); c.innerHTML = '';
+  all.forEach(s => {
+    const b = document.createElement('button'); b.className = 'chip' + ($('fStore').value === s ? ' on' : ''); b.textContent = s;
+    b.onclick = () => { $('fStore').value = $('fStore').value === s ? '' : s; cur.dirty = true; renderStores(); }; c.appendChild(b);
+  });
+}
+function renderCats() {
+  const c = $('catChips'); c.innerHTML = '';
+  allCats().forEach(k => {
+    const b = document.createElement('button'); b.className = 'chip' + (cur.r.category === k ? ' on' : ''); b.textContent = catLabel(k);
+    b.onclick = () => { cur.r.category = cur.r.category === k ? '' : k; cur.dirty = true; renderCats(); }; c.appendChild(b);
+  });
+  const n = document.createElement('button'); n.className = 'chip'; n.textContent = t('new_category_item');
+  n.onclick = () => { const v = addCategory(); if (v) { cur.r.category = v; renderCats(); } }; c.appendChild(n);
+}
+function addCategory() {
+  const v = (prompt(t('category_name_hint')) || '').trim();
+  if (!v) return null;
+  if (allCats().some(c => catLabel(c).toLowerCase() === v.toLowerCase())) { toast(t('exists_or_empty')); return null; }
+  store.set('cats', customCats().concat([v])); return v;
+}
+async function save() {
+  const r = cur.r;
+  r.purchase = $('fPurchase').value; r.expiry = $('fExpiry').value;
+  r.alertDate = $('fAdv').value === 'custom' ? $('fAlert').value : '';
+  if (r.alertDate && r.expiry && r.alertDate >= r.expiry) { toast(t('alert_before_expiry')); return; }
+  r.store = $('fStore').value.trim(); r.description = $('fDesc').value.trim(); r.notes = $('fNotes').value.trim();
+  for (const p of cur.photos.concat(cur.device ? [cur.device] : [])) if (p.isNewBlob) { await putBlob(p.id, p.blob); p.isNewBlob = false; }
+  for (const id of cur.removed) await delBlob(id);
+  cur.removed = [];
+  r.photos = cur.photos.map(p => p.id); r.device = cur.device ? cur.device.id : '';
+  await putReceipt(r);
+  cur.dirty = false;
+  let msg = t('saved');
+  const a = alertDateOf(r);
+  if (a) msg += ' — ' + t('alert_on', display(a), store.get('time', '20:00'));
+  toast(msg);
+  show('list'); renderList();
+}
+async function removeReceipt() {
+  if (!confirm(t('delete_q') + '\n\n' + titleOf(cur.r))) return;
+  for (const id of (cur.r.photos || []).concat(cur.r.device ? [cur.r.device] : [])) await delBlob(id);
+  await delReceipt(cur.r.id);
+  toast(t('deleted')); cur.dirty = false; show('list'); renderList();
+}
+function leaveEdit() {
+  if (cur && cur.dirty && !confirm(t('discard_q') + '\n' + t('not_saved'))) return;
+  show('list'); renderList();
+}
+
+// ---------- Ημερολόγιο (.ics) ----------
+function icsEsc(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, m => '\\' + m); }
+function icsEvents(r) {
+  if (!r.expiry) return [];
+  const tm = store.get('time', '20:00').replace(':', '') + '00';
+  const desc = [r.store && t('notif_store', r.store), r.category && t('notif_category', catLabel(r.category)), r.purchase && t('notif_purchase', display(r.purchase)), r.qr].filter(Boolean).join('\n');
+  const ev = (date, title, n) => ['BEGIN:VEVENT', 'UID:' + r.id + '-' + n + '@receipts-warranties', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+    'DTSTART:' + date.replace(/-/g, '') + 'T' + tm, 'DURATION:PT15M', 'SUMMARY:' + icsEsc(title + ' — ' + titleOf(r)), 'DESCRIPTION:' + icsEsc(desc),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(title), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'];
+  const out = [];
+  const a = alertDateOf(r);
+  if (a && a !== r.expiry && a >= today()) out.push(...ev(a, t('notif_title_early'), 'early'));
+  if (r.expiry >= today()) out.push(...ev(r.expiry, t('notif_title'), 'exp'));
+  return out;
+}
+function openIcs(lines, name) {
+  if (!lines.length) { toast(t('alert_need_expiry')); return; }
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Alkis//Receipts & Warranties//EN', 'CALSCALE:GREGORIAN'].concat(lines, ['END:VCALENDAR']).join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar' });
+  const file = new File([blob], name + '.ics', { type: 'text/calendar' });
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) { location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); return; }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.ics'; a.click();
+}
+
+// ---------- Σάρωση QR ----------
+let stream = null, scanCb = null, raf = 0;
+async function scanLive(cb) {
+  scanCb = cb;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false });
+  } catch (e) { toast(t('w_camera_denied')); $('inQr').click(); return; }
+  const v = $('video'); v.srcObject = stream; $('scanM').classList.add('on');
+  await v.play().catch(() => {});
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+  const loop = () => {
+    if (!stream) return;
+    if (v.videoWidth) {
+      const sc = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+      c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc);
+      g.drawImage(v, 0, 0, c.width, c.height);
+      const q = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+      if (q && q.data && q.data.trim()) { const f = scanCb; stopScan(); if (navigator.vibrate) navigator.vibrate(60); f(q.data.trim()); return; }
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+}
+function stopScan() {
+  cancelAnimationFrame(raf);
+  if (stream) stream.getTracks().forEach(x => x.stop());
+  stream = null; $('video').srcObject = null; $('scanM').classList.remove('on');
+}
+let qrFileTarget = 'new';
+async function qrFromImage(file) {
+  toast(t('qr_reading'));
+  const q = await decodeQrBlob(file);
+  if (!q) { toast(t('qr_not_found')); return; }
+  if (qrFileTarget === 'edit') setQr(q, true); else newFromQr(q);
+}
+function newFromQr(q) {
+  const ex = cache.find(r => r.qr === q);
+  if (ex) { alert(t('qr_exists') + '\n\n' + titleOf(ex)); openEdit(ex); return; }
+  openEdit(null, { qr: q });
+}
+
+// ---------- Αντίγραφο ασφαλείας ----------
+const b64 = blob => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(blob); });
+async function exportBackup() {
+  const rs = await allReceipts(), blobs = {};
+  for (const r of rs) for (const id of (r.photos || []).concat(r.device ? [r.device] : [])) { const b = await getBlob(id); if (b) blobs[id] = await b64(b); }
+  const data = { app: 'Receipts & Warranties', v: 1, date: new Date().toISOString(), receipts: rs, blobs,
+    settings: { cats: customCats(), stores: store.get('stores', []), hiddenStores: store.get('hiddenStores', []), time: store.get('time', '20:00'), adv: store.get('adv', 0) } };
+  const name = 'Receipts-and-Warranties-backup-' + today() + '.json';
+  const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
+}
+async function importBackup(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || !Array.isArray(d.receipts)) throw 0;
+    for (const [id, u] of Object.entries(d.blobs || {})) { const b = await (await fetch(u)).blob(); await putBlob(id, b); }
+    for (const r of d.receipts) await putReceipt(r);
+    const s = d.settings || {};
+    store.set('cats', [...new Set(customCats().concat(s.cats || []))]);
+    store.set('stores', [...new Set(store.get('stores', []).concat(s.stores || []))]);
+    toast(t('w_imported', d.receipts.length)); renderList();
+  } catch (e) { toast(t('w_import_failed')); }
+}
+
+// ---------- Ρυθμίσεις ----------
+function renderSettings() {
+  const l = $('sLang'); l.innerHTML = '';
+  [['auto', t('language_system')]].concat(LANGS.map(k => [k, I18N[k].w_lang_name])).forEach(([v, n]) => { const o = document.createElement('option'); o.value = v; o.textContent = n; l.appendChild(o); });
+  l.value = store.get('lang', 'auto');
+  $('sTime').value = store.get('time', '20:00');
+  const a = $('sAdv'); a.innerHTML = '';
+  ADV.forEach(([v, k]) => { const o = document.createElement('option'); o.value = v; o.textContent = t(k); a.appendChild(o); });
+  a.value = store.get('adv', 0);
+  const c = $('sCats'); c.innerHTML = '';
+  PRESET_CATS.forEach(k => { const s = document.createElement('span'); s.className = 'chip'; s.textContent = t(k); c.appendChild(s); });
+  customCats().forEach(k => { const b = document.createElement('button'); b.className = 'chip on'; b.textContent = k + '  ✕';
+    b.onclick = () => { if (confirm(t('delete') + ': ' + k + '?')) { store.set('cats', customCats().filter(x => x !== k)); renderSettings(); } }; c.appendChild(b); });
+  const st = $('sStores'); st.innerHTML = '';
+  storeListAll([]).forEach(s => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = s + '  ✕';
+    b.onclick = () => { if (!confirm(t('delete') + ': ' + s + '?')) return;
+      store.set('stores', store.get('stores', []).filter(x => x.toLowerCase() !== s.toLowerCase()));
+      if (PRESET_STORES.some(p => p.toLowerCase() === s.toLowerCase())) store.set('hiddenStores', store.get('hiddenStores', []).concat([s]));
+      renderSettings(); }; st.appendChild(b); });
+  $('ver').textContent = t('version_line', t('app_name'), VERSION);
+}
+
+// ---------- Σύνδεση κουμπιών ----------
+function wire() {
+  $('back').onclick = () => view === 'edit' ? leaveEdit() : (show('list'), renderList());
+  $('setBtn').onclick = () => { renderSettings(); show('set'); };
+  $('searchBtn').onclick = () => { search.on = !search.on; $('searchCard').style.display = search.on ? 'block' : 'none'; if (search.on) renderSearch(); renderList(); };
+  $('tCam').onclick = () => { pickFor = 'new'; $('inCam').click(); };
+  $('tGal').onclick = () => { pickFor = 'new'; $('inGal').click(); };
+  $('tFiles').onclick = () => { pickFor = 'new'; $('inFiles').click(); };
+  $('tQr').onclick = () => { qrFileTarget = 'new'; scanLive(newFromQr); };
+  const onPick = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (pickFor === 'new') { await openEdit(null, { file: f }); return; }
+    await addPhoto(f, pickFor === 'device');
+  };
+  ['inCam', 'inGal', 'inFiles'].forEach(id => $(id).onchange = onPick);
+  $('inQr').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) qrFromImage(f); };
+  $('qrScan').onclick = () => { qrFileTarget = 'edit'; scanLive(q => setQr(q, true)); };
+  $('qrFile').onclick = () => { qrFileTarget = 'edit'; $('inQr').click(); };
+  $('qrOpen').onclick = () => {
+    const q = cur.r.qr; if (!q) return;
+    if (isUrl(q)) { window.open(fixUrl(q), '_blank'); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(q).then(() => toast(t('copied'))).catch(() => {});
+  };
+  $('qrDel').onclick = () => { if (cur.r.qr && confirm(t('qr_remove_q'))) { cur.r.qr = ''; cur.dirty = true; renderQr(); } };
+  $('qrImg').onclick = () => { const u = qrDataUrl(cur.r.qr, Math.min(innerWidth, innerHeight) - 40); if (u) { $('viewImg').src = u; $('viewM').classList.add('on'); } };
+  $('scanClose').onclick = stopScan;
+  document.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { $('sheet').classList.remove('on'); $(b.dataset.src).click(); });
+  $('sheetCancel').onclick = () => $('sheet').classList.remove('on');
+  $('viewClose').onclick = () => $('viewM').classList.remove('on');
+  document.querySelectorAll('[data-y]').forEach(b => b.onclick = () => {
+    const base = $('fPurchase').value || today();
+    if (!$('fPurchase').value) { $('fPurchase').value = base; toast(t('purchase_today')); }
+    const d = parse(base); d.setFullYear(d.getFullYear() + +b.dataset.y);
+    $('fExpiry').value = iso(d); cur.dirty = true; renderAlert();
+  });
+  ['fPurchase', 'fStore', 'fDesc', 'fNotes', 'fAlert'].forEach(id => $(id).addEventListener('input', () => { cur.dirty = true; }));
+  $('fExpiry').onchange = () => { cur.dirty = true; renderAlert(); };
+  $('fStore').addEventListener('input', renderStores);
+  $('fAdv').onchange = () => {
+    if ($('fAdv').value === 'custom') { if (!$('fExpiry').value) { toast(t('alert_need_expiry')); $('fAdv').value = 'auto'; return; } cur.r.alertDate = cur.r.alertDate || addDays($('fExpiry').value, -7); }
+    else cur.r.alertDate = '';
+    cur.dirty = true; renderAlert();
+  };
+  $('fAlert').onchange = () => { cur.r.alertDate = $('fAlert').value; renderAlert(); };
+  $('save').onclick = save;
+  $('del').onclick = removeReceipt;
+  $('cal').onclick = () => {
+    const r = Object.assign({}, cur.r, { expiry: $('fExpiry').value, store: $('fStore').value.trim(), description: $('fDesc').value.trim(),
+      purchase: $('fPurchase').value, alertDate: $('fAdv').value === 'custom' ? $('fAlert').value : '' });
+    openIcs(icsEvents(r), 'warranty');
+  };
+  $('sLang').onchange = () => { store.set('lang', $('sLang').value); applyLang(); renderSettings(); show('set'); };
+  $('sTime').onchange = () => { store.set('time', $('sTime').value || '20:00'); toast(t('alerts_at', $('sTime').value)); };
+  $('sAdv').onchange = () => store.set('adv', +$('sAdv').value);
+  $('calAll').onclick = async () => { const rs = await allReceipts(); openIcs(rs.flatMap(icsEvents), 'warranties'); };
+  $('sCatAdd').onclick = () => { if (addCategory()) renderSettings(); };
+  $('sStoreAdd').onclick = () => {
+    const v = (prompt(t('store_name_hint')) || '').trim();
+    if (!v || storeListAll([]).some(s => s.toLowerCase() === v.toLowerCase())) { toast(t('store_exists')); return; }
+    store.set('stores', store.get('stores', []).concat([v]));
+    store.set('hiddenStores', store.get('hiddenStores', []).filter(x => x.toLowerCase() !== v.toLowerCase()));
+    toast(t('store_added')); renderSettings();
+  };
+  $('bExp').onclick = exportBackup;
+  $('bImp').onclick = () => $('inBackup').click();
+  $('inBackup').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
+}
+
+(async function start() {
+  applyLang(); wire();
+  try { await openDb(); } catch (e) { toast('IndexedDB error'); return; }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  show('list'); renderList();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
